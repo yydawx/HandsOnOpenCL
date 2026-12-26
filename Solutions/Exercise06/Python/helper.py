@@ -25,7 +25,7 @@ def error( Ndim, C):
 # Function to analyze and output results
 def results( Ndim, C, run_time):
     mflops = ( 2.0 * (Ndim**(3)) )/(1000000.0* run_time)
-    print run_time, "seconds at", mflops, "MFLOPS"
+    print(run_time, "seconds at", mflops, "MFLOPS")
     errsq = error( Ndim, C)
     if numpy.isnan(errsq) or errsq > TOL:
-        print "Errors in multiplication:", errsq
+        print("Errors in multiplication:", errsq)
