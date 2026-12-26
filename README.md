@@ -112,3 +112,27 @@ directories, there is one subdirectory per
 exercise. Within each exercise subdirectory,
 there are further subdirectories for each
 implementation: C, C++ and Python.
+
+macOS (Apple Silicon) Notes
+---------------------------
+
+This branch carries compatibility patches for building and running the
+exercises on macOS with Apple Silicon (tested on an Apple M4 GPU with the
+system OpenCL 1.2 framework and Python 3.10 + PyOpenCL).
+
+* C / C++: run `make` inside each exercise's `C` or `Cpp` directory, then run
+  the binary from that same directory so relative `.cl` kernel paths resolve.
+  Deprecation warnings from `clCreateCommandQueue` and `clCreateImage2D` are
+  expected on modern macOS and can be silenced with `-Wno-deprecated-declarations`.
+* Python: install `pyopencl` and `numpy` (for example in a virtual environment),
+  then run `python3 your_script.py` from inside each `Python/` directory.
+* Device selection: macOS on Apple Silicon exposes an OpenCL GPU device but no
+  CPU OpenCL device. Use `DEVICE = CL_DEVICE_TYPE_DEFAULT` (the default in the
+  top-level Makefiles) or `CL_DEVICE_TYPE_GPU`; `CL_DEVICE_TYPE_CPU` fails with
+  `CL_DEVICE_NOT_FOUND`.
+* Work sizes: an explicit `local_work_size` must evenly divide `global_work_size`
+  (otherwise the enqueue fails with `CL_INVALID_WORK_GROUP_SIZE`), or pass `NULL`
+  for the local size to let the runtime choose it.
+* Upstream tracking: the official repository is configured as the `upstream`
+  remote. To sync new upstream changes, fetch `upstream` and rebase your commits
+  onto `upstream/master` rather than using GitHub's merge-based Sync button.
