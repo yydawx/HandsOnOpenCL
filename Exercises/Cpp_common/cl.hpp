@@ -171,6 +171,9 @@
 
 #if defined(__APPLE__) || defined(__MACOSX)
 #include <OpenGL/OpenGL.h>
+#ifndef CL_SILENCE_DEPRECATION
+#define CL_SILENCE_DEPRECATION
+#endif
 #include <OpenCL/opencl.h>
 #include <libkern/OSAtomic.h>
 #else
@@ -213,10 +216,11 @@
 
 #if defined(linux) || defined(__APPLE__) || defined(__MACOSX)
 #include <alloca.h>
-
+#endif
+#if defined(__SSE2__)
 #include <emmintrin.h>
 #include <xmmintrin.h>
-#endif // linux
+#endif // __SSE2__
 
 #include <cstring>
 
@@ -1029,7 +1033,7 @@ namespace detail {
            (long)exchange, 
            (long)comparand));
 #elif defined(__APPLE__) || defined(__MACOSX)
-		return OSAtomicOr32Orig((uint32_t)exchange, (volatile uint32_t*)dest);
+		return __sync_val_compare_and_swap(dest, comparand, exchange);
 #else // !_WIN32 || defined(__APPLE__) || defined(__MACOSX)
         return (__sync_val_compare_and_swap(
             dest, 
@@ -1038,7 +1042,11 @@ namespace detail {
 #endif // !_WIN32
     }
 
+    #if defined(__SSE2__) || defined(_M_X64) || defined(_M_IX86)
     inline void fence() { _mm_mfence(); }
+#else
+    inline void fence() { __sync_synchronize(); }
+#endif
 }; // namespace detail
 
     
